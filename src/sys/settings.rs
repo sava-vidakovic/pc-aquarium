@@ -187,6 +187,11 @@ pub fn autostart_enabled() -> bool {
 }
 
 #[cfg(not(windows))]
+pub fn registry_selftest() -> Result<(), String> {
+    Err(super::tr("yalnızca Windows'ta", "Windows only").to_string())
+}
+
+#[cfg(not(windows))]
 pub fn set_autostart(_on: bool) -> Result<(), String> {
     Err(super::tr("yalnızca Windows'ta", "Windows only").to_string())
 }

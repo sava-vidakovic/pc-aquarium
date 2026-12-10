@@ -58,6 +58,7 @@ use winit::dpi::{LogicalSize, PhysicalPosition, PhysicalSize};
 use winit::event::{ElementState, MouseButton, WindowEvent};
 use winit::event_loop::{ActiveEventLoop, ControlFlow, EventLoop, EventLoopProxy};
 use winit::keyboard::{Key, NamedKey};
+#[cfg(windows)]
 use winit::platform::windows::WindowAttributesExtWindows;
 use winit::raw_window_handle::{HasWindowHandle, RawWindowHandle};
 use winit::window::{Fullscreen, Icon, Window, WindowId};
@@ -390,9 +391,14 @@ fn message_box(text: &str, error: bool) {
     if cfg!(debug_assertions) {
         return;
     }
-    use windows_sys::Win32::UI::WindowsAndMessaging::{MessageBoxW, MB_ICONERROR, MB_ICONINFORMATION, MB_OK};
-    let wide = |s: &str| s.encode_utf16().chain(Some(0)).collect::<Vec<u16>>();
-    unsafe { MessageBoxW(std::ptr::null_mut(), wide(text).as_ptr(), wide("PC Aquarium").as_ptr(), MB_OK | if error { MB_ICONERROR } else { MB_ICONINFORMATION }) };
+    #[cfg(windows)]
+    {
+        use windows_sys::Win32::UI::WindowsAndMessaging::{MessageBoxW, MB_ICONERROR, MB_ICONINFORMATION, MB_OK};
+        let wide = |s: &str| s.encode_utf16().chain(Some(0)).collect::<Vec<u16>>();
+        unsafe { MessageBoxW(std::ptr::null_mut(), wide(text).as_ptr(), wide("PC Aquarium").as_ptr(), MB_OK | if error { MB_ICONERROR } else { MB_ICONINFORMATION }) };
+    }
+    #[cfg(not(windows))]
+    eprintln!("{}{}", if error { "error: " } else { "" }, text);
 }
 
 /// Tek tek türleri yakından görmek için sınama görüntüsü.
@@ -832,6 +838,7 @@ struct App {
 fn hwnd_of(window: &Window) -> Result<isize, String> {
     match window.window_handle().map_err(|e| e.to_string())?.as_raw() {
         RawWindowHandle::Win32(h) => Ok(h.hwnd.get()),
+        RawWindowHandle::AppKit(h) => Ok(h.ns_view.as_ptr() as isize),
         _ => Err(sys::tr("Pencere tanıtıcısı alınamadı.", "Could not get the window handle.").to_string()),
     }
 }
@@ -919,7 +926,11 @@ impl App {
                 rect = layout.rect;
                 hud_area = if layout.parts.len() > 1 { Some(layout.hud) } else { None };
                 parts = layout.parts;
-                attrs = attrs.with_decorations(false).with_skip_taskbar(true).with_visible(false).with_active(false).with_position(PhysicalPosition::new(rect.0, rect.1)).with_inner_size(PhysicalSize::new(rect.2.max(1) as u32, rect.3.max(1) as u32));
+                #[cfg(windows)]
+                {
+                    attrs = attrs.with_skip_taskbar(true);
+                }
+                attrs = attrs.with_decorations(false).with_visible(false).with_active(false).with_position(PhysicalPosition::new(rect.0, rect.1)).with_inner_size(PhysicalSize::new(rect.2.max(1) as u32, rect.3.max(1) as u32));
             }
         }
         let window = Arc::new(el.create_window(attrs).map_err(|e| text2!("Pencere açılamadı: {}", "Could not open the window: {}", e))?);

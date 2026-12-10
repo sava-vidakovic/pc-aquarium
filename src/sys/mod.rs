@@ -5,7 +5,6 @@ pub mod geo;
 #[cfg(windows)]
 pub mod net;
 pub mod procs;
-#[cfg(windows)]
 pub mod screens;
 pub mod settings;
 #[cfg(windows)]
@@ -14,6 +13,10 @@ pub mod tray;
 pub mod vsync;
 #[cfg(windows)]
 pub mod wallpaper;
+#[cfg(target_os = "macos")]
+mod mac;
+#[cfg(target_os = "macos")]
+pub use mac::{net, tray, vsync, wallpaper};
 
 #[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
 pub enum Category {

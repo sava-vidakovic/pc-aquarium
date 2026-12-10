@@ -294,7 +294,7 @@ impl Sampler {
     }
 
     /// (süreç, ülke kodu, bağlantı kimliği)
-    #[cfg(windows)]
+    #[cfg(any(windows, target_os = "macos"))]
     fn connections(&self) -> Vec<(u32, u16, u64)> {
         match &self.geo {
             Some(geo) => super::net::connections(geo).into_iter().map(|c| (c.pid, c.code, c.key)).collect(),
@@ -302,7 +302,7 @@ impl Sampler {
         }
     }
 
-    #[cfg(not(windows))]
+    #[cfg(not(any(windows, target_os = "macos")))]
     fn connections(&self) -> Vec<(u32, u16, u64)> {
         Vec::new()
     }

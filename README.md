@@ -188,11 +188,47 @@ Numbers, country names and the names of Windows' own programs follow the languag
 Download the zip from the [latest release](../../releases/latest), unzip it and double click
 `pc-aquarium.exe`. There is nothing to install.
 
-- **Requires** Windows 10 or 11 (64-bit) and a graphics card with Vulkan or DirectX 12.
+- **Requires** Windows 10 or 11 (64-bit) and a graphics card with Vulkan or DirectX 12. On a Mac, see [macOS](#macos).
 - **Unzip it first.** It also runs straight from inside the zip, but "start with Windows" would
   then remember a temporary folder.
 - The exe is not code-signed, so Windows SmartScreen may ask once. Choose **More info**, then
   **Run anyway**. You can also [build it yourself](#build-from-source).
+
+### macOS
+
+The same aquarium runs on macOS (Apple Silicon and Intel, rendered with Metal). Build the app
+bundle from source with [Rust](https://rustup.rs) installed:
+
+```sh
+tools/make_app.sh --install   # builds "PC Aquarium.app" and copies it to /Applications
+```
+
+The app opens as a live wallpaper behind your desktop icons, on every Space. The 🐠 item in the
+menu bar switches between wallpaper, window and fullscreen, and holds the other settings.
+`cargo run --release` opens it in a window instead.
+
+What works the same as on Windows: the fish, sizes, speeds, species, the info card, feeding and
+startling, the clock, the panel, the languages, and network bubbles with their country flags.
+
+**Limits on macOS**
+
+- **Connections from your own programs only.** Without root, macOS does not show the sockets of
+  other users' processes, so system daemons (`mDNSResponder`, `trustd`…) get no bubbles.
+- **Keys do nothing in wallpaper mode.** The wallpaper window cannot take keyboard focus. Use the
+  🐠 menu instead. In window and fullscreen mode every key works.
+- **Clicking the desktop can hide your windows.** On macOS 14 and later, "Click wallpaper to reveal
+  desktop" may move windows aside when you feed the fish. Turn it off in System Settings →
+  Desktop & Dock.
+- **No power saving when windows cover the desktop.** The wallpaper keeps drawing at 30 FPS. On
+  Windows it drops to 2 FPS.
+- **One aquarium across all screens is approximate** when the screens have different scaling
+  (a Retina laptop next to a regular monitor). One screen at a time works exactly.
+- **Species follow Windows program names.** macOS system processes (`WindowServer`, `launchd`,
+  `kernel_task`…) are not yet sorted into the core or graphics species.
+- **Missing for now:** screensaver mode, "start at login", and a proper menu bar icon (it is an
+  emoji). On a MacBook with a notch, a crowded menu bar can hide the 🐠 item; quit from the Dock.
+- **Not signed or notarized.** The bundle is signed ad hoc on your own Mac. Copied to another Mac,
+  Gatekeeper blocks it until you right click it and choose **Open**.
 
 ## Controls
 

@@ -59,7 +59,7 @@ pub fn new_instance() -> wgpu::Instance {
     let backends = match std::env::var("PC_AQUARIUM_BACKEND").unwrap_or_default().to_lowercase().as_str() {
         "dx12" => wgpu::Backends::DX12,
         "vulkan" => wgpu::Backends::VULKAN,
-        _ => wgpu::Backends::DX12 | wgpu::Backends::VULKAN,
+        _ => wgpu::Backends::DX12 | wgpu::Backends::VULKAN | wgpu::Backends::METAL,
     };
     wgpu::Instance::new(&wgpu::InstanceDescriptor { backends, ..Default::default() })
 }

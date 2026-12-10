@@ -1253,6 +1253,7 @@ dependencies = [
  "bytemuck",
  "fontdue",
  "glam",
+ "objc2",
  "png",
  "pollster",
  "sysinfo",

@@ -5,7 +5,9 @@
 //! kullanır.
 
 use crate::lang::{self, Lang, Msg};
+#[cfg(windows)]
 use windows_sys::Win32::Foundation::{BOOL, LPARAM, RECT};
+#[cfg(windows)]
 use windows_sys::Win32::Graphics::Gdi::{EnumDisplayMonitors, GetMonitorInfoW, HDC, HMONITOR, MONITORINFO};
 
 /// Dikdörtgen: (x, y, genişlik, yükseklik).
@@ -101,8 +103,10 @@ pub fn order(screens: &mut [Screen]) {
     screens.sort_by_key(|s| (!s.primary, s.x, s.y));
 }
 
+#[cfg(windows)]
 const MONITORINFOF_PRIMARY: u32 = 1;
 
+#[cfg(windows)]
 unsafe extern "system" fn each(monitor: HMONITOR, _dc: HDC, _clip: *mut RECT, data: LPARAM) -> BOOL {
     let out = &mut *(data as *mut Vec<Screen>);
     let mut info: MONITORINFO = std::mem::zeroed();
@@ -118,8 +122,12 @@ unsafe extern "system" fn each(monitor: HMONITOR, _dc: HDC, _clip: *mut RECT, da
 
 /// Bağlı ekranlar, numara sırasıyla.
 pub fn list() -> Vec<Screen> {
+    #[cfg(windows)]
     let mut screens: Vec<Screen> = Vec::new();
+    #[cfg(windows)]
     unsafe { EnumDisplayMonitors(std::ptr::null_mut(), std::ptr::null(), Some(each), &mut screens as *mut Vec<Screen> as LPARAM) };
+    #[cfg(target_os = "macos")]
+    let mut screens = crate::sys::mac::screens_list::list();
     order(&mut screens);
     screens
 }
